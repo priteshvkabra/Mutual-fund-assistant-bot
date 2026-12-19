@@ -285,6 +285,33 @@ a:hover {
     max-width: 62ch;
 }
 
+/* Links in the welcome text: no underline, just a quieter or stronger
+   shade of the text around them; a fine green underline on hover */
+.welcome-lead a,
+.welcome-funds a {
+    text-decoration: none;
+}
+
+.welcome-lead a {
+    color: var(--ink-strong);
+    font-weight: 500;
+}
+
+.welcome-funds a {
+    color: var(--ink);
+    font-weight: 400;
+}
+
+.welcome-lead a:hover,
+.welcome-funds a:hover,
+.welcome-lead a:focus-visible,
+.welcome-funds a:focus-visible {
+    color: var(--green-ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
 .suggest-title {
     margin: 28px 0 10px;
     font-size: 14px;
