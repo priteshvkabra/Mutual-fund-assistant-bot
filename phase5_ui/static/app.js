@@ -200,12 +200,10 @@ input.addEventListener('input', setSendState);
 // System (the default) follows the device; a choice is remembered.
 
 const themeBtn = document.getElementById('theme-toggle');
-const themeHint = document.getElementById('theme-hint');
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 const themeMetas = document.querySelectorAll('meta[name="theme-color"]');
 const LABELS = { light: 'Light', dark: 'Dark', system: 'System' };
 const ORDER = ['system', 'light', 'dark'];
-let hintTimer;
 
 function savedChoice() {
     try {
@@ -237,11 +235,6 @@ themeBtn.addEventListener('click', () => {
         else localStorage.setItem('theme', next);
     } catch (e) { /* private mode: still switches for this visit */ }
     applyChoice(next);
-
-    themeHint.textContent = LABELS[next];
-    themeHint.classList.add('show');
-    clearTimeout(hintTimer);
-    hintTimer = setTimeout(() => themeHint.classList.remove('show'), 1200);
 });
 
 systemDark.addEventListener('change', () => applyChoice(savedChoice()));
