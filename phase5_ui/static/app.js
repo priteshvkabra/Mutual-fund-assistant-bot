@@ -196,6 +196,57 @@ form.addEventListener('submit', (e) => {
 
 input.addEventListener('input', setSendState);
 
+// ---------- Appearance: each tap moves System > Light > Dark > System ----------
+// System (the default) follows the device; a choice is remembered.
+
+const themeBtn = document.getElementById('theme-toggle');
+const themeHint = document.getElementById('theme-hint');
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+const themeMetas = document.querySelectorAll('meta[name="theme-color"]');
+const LABELS = { light: 'Light', dark: 'Dark', system: 'System' };
+const ORDER = ['system', 'light', 'dark'];
+let hintTimer;
+
+function savedChoice() {
+    try {
+        const v = localStorage.getItem('theme');
+        return v === 'light' || v === 'dark' ? v : 'system';
+    } catch (e) {
+        return document.documentElement.dataset.theme || 'system';
+    }
+}
+
+function applyChoice(choice) {
+    const root = document.documentElement;
+    if (choice === 'system') delete root.dataset.theme;
+    else root.dataset.theme = choice;
+
+    const dark = choice === 'dark' || (choice === 'system' && systemDark.matches);
+    themeMetas.forEach((m) => m.setAttribute('content', dark ? '#121318' : '#ffffff'));
+
+    themeBtn.dataset.choice = choice;
+    themeBtn.setAttribute('aria-label', `Appearance: ${LABELS[choice]}. Tap to change`);
+    themeBtn.title = `Appearance: ${LABELS[choice]}`;
+}
+
+themeBtn.addEventListener('click', () => {
+    const current = themeBtn.dataset.choice || 'system';
+    const next = ORDER[(ORDER.indexOf(current) + 1) % ORDER.length];
+    try {
+        if (next === 'system') localStorage.removeItem('theme');
+        else localStorage.setItem('theme', next);
+    } catch (e) { /* private mode: still switches for this visit */ }
+    applyChoice(next);
+
+    themeHint.textContent = LABELS[next];
+    themeHint.classList.add('show');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => themeHint.classList.remove('show'), 1200);
+});
+
+systemDark.addEventListener('change', () => applyChoice(savedChoice()));
+applyChoice(savedChoice());
+
 newChatBtn.addEventListener('click', () => {
     if (busy) return;
     messages.replaceChildren();

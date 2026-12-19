@@ -155,6 +155,80 @@ a:hover {
     display: none;
 }
 
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+}
+
+.theme-toggle {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--ink-strong);
+    cursor: pointer;
+}
+
+.theme-toggle:hover {
+    background: var(--surface);
+}
+
+.theme-toggle svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* The button shows the icon of the current choice */
+.theme-toggle svg { display: none; }
+.theme-toggle[data-choice="light"] .icon-light,
+.theme-toggle[data-choice="dark"] .icon-dark,
+.theme-toggle[data-choice="system"] .icon-system { display: block; }
+
+.theme {
+    position: relative;
+}
+
+/* A small label that fades in under the button after a tap */
+.theme-hint {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--ink-strong);
+    color: var(--bg);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.theme-hint.show {
+    opacity: 1;
+}
+
+.theme-toggle svg {
+    transition: transform 0.25s ease;
+}
+
+.theme-toggle:active svg {
+    transform: rotate(-20deg) scale(0.92);
+}
+
 .new-chat svg {
     width: 18px;
     height: 18px;
@@ -475,16 +549,52 @@ a:hover {
     .welcome h1 {
         font-size: 23px;
     }
+
+    .brand {
+        gap: 8px;
+    }
+
+    .brand-mark {
+        width: 28px;
+        height: 28px;
+    }
+
+    .brand-name {
+        font-size: 14px;
+    }
+
+    .topbar-actions {
+        gap: 6px;
+    }
 }
 
-/* ---------- Dark mode: follows the phone or computer setting ---------- */
+/* ---------- Dark mode ----------
+   Follows the phone or computer setting until the person taps the
+   theme button; then data-theme="light" or "dark" on <html> wins. */
 
 :root {
     color-scheme: light dark;
 }
 
+:root[data-theme="light"] {
+    color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #121318;
+    --ink: #C9CBD3;
+    --ink-strong: #EEEFF2;
+    --muted: #8E909B;
+    --line: #2A2C34;
+    --surface: #1B1D23;
+    --green-ink: #3DDBAE;
+    --tint: #123A2F;
+    --dot: #555866;
+}
+
 @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
         --bg: #121318;
         --ink: #C9CBD3;
         --ink-strong: #EEEFF2;
@@ -501,5 +611,10 @@ a:hover {
     .typing span {
         animation: none;
         opacity: 0.7;
+    }
+
+    .theme-hint,
+    .theme-toggle svg {
+        transition: none;
     }
 }
