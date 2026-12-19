@@ -1,0 +1,53 @@
+name: Data Refresh Scheduler
+
+on:
+  schedule:
+    # 03:00 UTC (8:30 AM IST) on the 1st of every month
+    - cron: '0 3 1 * *'
+  workflow_dispatch: # Run it any time from the Actions tab
+
+# Needed so the workflow can commit the refreshed data back to the repo
+permissions:
+  contents: write
+
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Playwright browser
+        run: playwright install chromium --with-deps
+
+      - name: Run refresh pipeline (scrape, validate, re-index, test)
+        # No Gemini key is needed here. The chat API test skips itself when
+        # GEMINI_API_KEY is not set; scraping and indexing run fully offline
+        # from Gemini.
+        run: python phase6_scheduler/scheduler.py
+
+      - name: Commit refreshed data
+        uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: "chore: Monthly refresh of scraped data and FAISS index"
+          commit_author: "github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
+          # Only the files the pipeline actually produces and the app reads
+          file_pattern: 'phase1_ingestion/data/structured/*.json phase2_indexing/faiss_db/*'
+        # Render redeploys automatically when this commit lands on main.
