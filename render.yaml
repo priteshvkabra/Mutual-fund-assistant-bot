@@ -1,7 +1,7 @@
 # Render Blueprint: New > Blueprint > pick this repo. Stays on the Free plan.
 services:
   - type: web
-    name: mutual-fund-assistant
+    name: mutual-fund-assistant-app
     runtime: python
     plan: free
     branch: main

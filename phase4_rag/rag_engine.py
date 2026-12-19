@@ -102,7 +102,8 @@ class RAGEngine:
             # If PII or Advisory intent detected, break chain immediately
             return {
                 "answer": guard_check["message"],
-                "sources": []
+                "sources": [],
+                "kind": guard_check.get("kind", "advice")
             }
 
         # Step 2: Retrieve Context
@@ -110,7 +111,8 @@ class RAGEngine:
         if not top_chunks:
             return {
                 "answer": "I don't have enough information in my database to answer that.",
-                "sources": []
+                "sources": [],
+                "kind": "no_info"
             }
 
         # Build context string
@@ -146,16 +148,19 @@ class RAGEngine:
         if raw_answer is None:
             return {
                 "answer": "The assistant is busy right now. Please try again in a minute.",
-                "sources": []
+                "sources": [],
+                "kind": "busy"
             }
 
         # Step 4: Append Citation (Architecture requirement Phase 4.3)
         # We pass the sources cleanly in the JSON response so the frontend can format them.
         primary_last_updated = top_chunks[0]["metadata"].get("last_updated", "Unknown time")
-        
+        kind = "answer"
+
         if "cannot find this information" in raw_answer.lower() or "don't have enough information" in raw_answer.lower():
             primary_source = None
             primary_last_updated = None
+            kind = "no_info"
 
         final_answer = raw_answer
 
@@ -163,6 +168,7 @@ class RAGEngine:
             "answer": final_answer,
             "sources": [primary_source] if primary_source else [],
             "last_updated": primary_last_updated,
+            "kind": kind,
             "retrieved_context": top_chunks # For debugging
         }
 

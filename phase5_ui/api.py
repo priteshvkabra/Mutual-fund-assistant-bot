@@ -44,11 +44,19 @@ class ChatResponse(BaseModel):
     answer: str
     sources: list[str]
     last_updated: str | None = None
+    # "answer" | "no_info" | "advice" | "pii" | "help" | "busy"
+    # The page shows suggested questions whenever kind is not "answer".
+    kind: str = "answer"
+
+MAX_QUERY_CHARS = 500
 
 @app.post("/api/chat", response_model=ChatResponse)
 async def chat_endpoint(req: ChatRequest):
     if not req.query.strip():
         raise HTTPException(status_code=400, detail="Query cannot be empty.")
+
+    if len(req.query) > MAX_QUERY_CHARS:
+        raise HTTPException(status_code=400, detail=f"Please keep your question under {MAX_QUERY_CHARS} characters.")
 
     if not rag:
         raise HTTPException(status_code=500, detail="RAG Engine failed to initialize. Check API keys and FAISS index.")
@@ -59,7 +67,8 @@ async def chat_endpoint(req: ChatRequest):
         return ChatResponse(
             answer=result["answer"],
             sources=result["sources"],
-            last_updated=result.get("last_updated")
+            last_updated=result.get("last_updated"),
+            kind=result.get("kind", "answer")
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Generation Error: {str(e)}")

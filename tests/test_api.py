@@ -25,7 +25,7 @@ class TestAPI(unittest.TestCase):
     def test_frontend_load(self):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
-        self.assertIn("Mutual fund Assistant", response.text)
+        self.assertIn("Mutual Fund Assistant", response.text)
 
     def test_api_chat_valid(self):
         response = self.client.post("/api/chat", json={"query": "What is the exit load of Liquid Fund?"})

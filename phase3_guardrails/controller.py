@@ -40,7 +40,30 @@ class QueryGuardrail:
         r"\b(is|are) (it|this|they|these|that) (worth|safe|good|better|right)\b",
         r"\bworth (investing|it|buying)\b",
         r"\bbest for\b",
+        # Judging a fund as best or worst ("why is parag flexi the best")
+        r"\b(best|worst)\b",
     ]
+
+    # Questions about the assistant itself ("what can you find", "help")
+    HELP_PATTERNS = [
+        r"^\s*(hi|hello|hey|hii+|namaste|help|start)\b[\s!.?]*$",
+        r"\bwhat (can|do|could) you\b",
+        r"\bwhat do you know\b",
+        r"\bwho are you\b",
+        r"\bhow (can|do) (i|you) use\b",
+        r"\bwhat (should|can) i ask\b",
+        r"\bhow does this work\b",
+    ]
+
+    HELP_MESSAGE = (
+        "I answer facts about 7 PPFAS Mutual Fund schemes: expense ratio, exit load, "
+        "minimum SIP and lumpsum, lock-in, risk level and benchmark. Every answer shows its Groww source."
+    )
+
+    @classmethod
+    def check_help_intent(cls, query: str) -> bool:
+        """Returns True if the user is asking what the assistant can do."""
+        return any(re.search(p, query, re.IGNORECASE) for p in cls.HELP_PATTERNS)
 
     @classmethod
     def check_pii(cls, query: str) -> bool:
@@ -62,26 +85,38 @@ class QueryGuardrail:
     def validate_query(cls, query: str) -> dict:
         """
         Main controller gate.
-        Returns: {"is_valid": bool, "message": str}
+        Returns: {"is_valid": bool, "message": str, "kind": str}
+        kind is one of: "pii", "advice", "help", "ok"
         """
-        
+
         # 3.1 PII Filter
         if cls.check_pii(query):
             return {
                 "is_valid": False,
+                "kind": "pii",
                 "message": "Personal financial information (PII) cannot be processed. Please remove account numbers, emails, or IDs from your query."
             }
-            
+
         # 3.2 Advisory Detection
         if cls.check_advisory_intent(query):
             return {
                 "is_valid": False,
+                "kind": "advice",
                 "message": "This assistant provides factual information about mutual fund schemes only. For investment guidance, consult official educational resources at https://groww.in/mutual-funds/amc/ppfas-mutual-funds"
+            }
+
+        # 3.3 Questions about the assistant itself: explain what it can answer
+        if cls.check_help_intent(query):
+            return {
+                "is_valid": False,
+                "kind": "help",
+                "message": cls.HELP_MESSAGE
             }
             
         # Valid Query
         return {
             "is_valid": True,
+            "kind": "ok",
             "message": "OK"
         }
 

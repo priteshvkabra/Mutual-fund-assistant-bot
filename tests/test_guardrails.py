@@ -64,6 +64,31 @@ def test_valid_queries():
         assert res["is_valid"], f"Should have allowed: {q}"
     print("✅ Valid Queries passed.")
 
+def test_best_fund_is_advice():
+    for q in ["why is parag flexi the best", "Which is the worst PPFAS fund?"]:
+        res = QueryGuardrail.validate_query(q)
+        assert not res["is_valid"] and res["kind"] == "advice", f"Should be advice: {q}"
+
+def test_help_questions():
+    queries = [
+        "what can you find then",
+        "What can you do?",
+        "hi",
+        "Hello!",
+        "help",
+        "What should I ask?",
+        "who are you",
+    ]
+    for q in queries:
+        res = QueryGuardrail.validate_query(q)
+        assert not res["is_valid"] and res["kind"] == "help", f"Should be help: {q}"
+        assert "7 PPFAS Mutual Fund schemes" in res["message"]
+
+def test_kinds_for_blocked_queries():
+    assert QueryGuardrail.validate_query("My PAN is ABCDE1234F")["kind"] == "pii"
+    assert QueryGuardrail.validate_query("Should I invest?")["kind"] == "advice"
+    assert QueryGuardrail.validate_query("What is the exit load of the Liquid Fund?")["kind"] == "ok"
+
 if __name__ == "__main__":
     try:
         test_pii_blocking()

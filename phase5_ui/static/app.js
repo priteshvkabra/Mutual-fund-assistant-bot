@@ -1,198 +1,207 @@
-const form = document.getElementById('chat-form');
-const input = document.getElementById('user-input');
-const sendBtn = document.getElementById('send-btn');
-const messagesArea = document.getElementById('chat-messages');
-const welcomeScreen = document.getElementById('welcome-screen');
-const restartBtn = document.getElementById('restart-btn');
-const fullscreenBtn = document.getElementById('fullscreen-btn');
+// Mutual Fund Assistant: chat page logic
 
-let isFirstMessage = true;
+const SUGGESTIONS = [
+    { label: 'Flexi Cap expense ratio', q: 'What is the expense ratio of the Flexi Cap Fund?' },
+    { label: 'Liquid Fund exit load', q: 'What is the exit load for the Liquid Fund?' },
+    { label: 'ELSS lock-in', q: 'Is there a lock-in on the ELSS Tax Saver Fund?' },
+    { label: 'Large Cap minimum SIP', q: 'What is the minimum SIP for the Large Cap Fund?' },
+    { label: 'Arbitrage risk level', q: 'How risky is the Arbitrage Fund?' },
+    { label: 'Conservative Hybrid benchmark', q: 'Which index does the Conservative Hybrid Fund track?' },
+    { label: 'Dynamic Asset Allocation lumpsum', q: 'What is the minimum lumpsum for the Dynamic Asset Allocation Fund?' },
+];
 
-// Fullscreen Toggle Logic
-fullscreenBtn.addEventListener('click', () => {
-    if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch((err) => {
-            console.error(`Error attempting to enable fullscreen: ${err.message}`);
-        });
-    } else {
-        document.exitFullscreen();
-    }
+const chat = document.getElementById('chat');
+const welcome = document.getElementById('welcome');
+const messages = document.getElementById('messages');
+const form = document.getElementById('ask-form');
+const input = document.getElementById('ask-input');
+const sendBtn = document.getElementById('ask-send');
+const newChatBtn = document.getElementById('new-chat');
+const suggestList = document.getElementById('suggest-list');
+
+let busy = false;
+let chipOffset = 0; // rotates which suggestions are offered after a non-answer
+
+const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+
+// ---------- Welcome list ----------
+
+SUGGESTIONS.slice(0, 5).forEach(({ q }) => {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.innerHTML = `<span></span>${CHEVRON}`;
+    btn.querySelector('span').textContent = q;
+    btn.addEventListener('click', () => ask(q));
+    li.appendChild(btn);
+    suggestList.appendChild(li);
 });
 
-// Restart Conversation Logic
-restartBtn.addEventListener('click', () => {
-    // 1. Remove all dynamically added chat bubbles
-    const messages = document.querySelectorAll('.message');
-    messages.forEach(msg => msg.remove());
+// ---------- Helpers ----------
 
-    // 2. Restore Welcome Screen
-    welcomeScreen.style.display = 'block';
-    isFirstMessage = true;
-
-    // 3. Clear input
-    input.value = '';
-    sendBtn.classList.add('hidden');
-});
-
-// Show/hide send button based on input
-input.addEventListener('input', () => {
-    if (input.value.trim().length > 0) {
-        sendBtn.classList.remove('hidden');
-    } else {
-        sendBtn.classList.add('hidden');
-    }
-});
-
-// Auto-scroll wrapper
-function scrollToBottom() {
-    messagesArea.scrollTop = messagesArea.scrollHeight;
+function scrollToEnd() {
+    chat.scrollTop = chat.scrollHeight;
 }
 
-// Format the API response string into HTML with citations
-function formatResponse(data) {
-    let html = `<div>${data.answer.replace(/\\n/g, '<br/>')}</div>`;
+function setSendState() {
+    sendBtn.disabled = busy || input.value.trim().length === 0;
+}
 
-    // Append clickable source links if provided by the Phase 4 engine
-    if (data.sources && data.sources.length > 0) {
-        // Parse the scraped timestamp from the JSON metadata
-        let timeStr = "Unknown time";
-        if (data.last_updated && data.last_updated !== "Unknown time") {
-            try {
-                const scrapedDate = new Date(data.last_updated);
-                timeStr = scrapedDate.toLocaleString([], {
-                    year: 'numeric', month: 'short', day: 'numeric',
-                    hour: '2-digit', minute: '2-digit'
-                });
-            } catch (e) {
-                timeStr = data.last_updated; // Fallback to raw string if parsing fails
-            }
+// Adds text to a node, turning plain URLs into safe links
+function appendLinkified(node, text) {
+    const parts = text.split(/(https?:\/\/[^\s)]+)/g);
+    parts.forEach((part, i) => {
+        if (i % 2 === 1) {
+            const a = document.createElement('a');
+            a.href = part;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.textContent = part.replace(/^https?:\/\//, '');
+            node.appendChild(a);
+        } else if (part) {
+            node.appendChild(document.createTextNode(part));
         }
-
-        // Exact wording as requested by user
-        let citationHtml = `<br><br>Last updated from sources : ${timeStr}<br>Sources:<br>`;
-
-        const uniqueSources = [...new Set(data.sources)];
-        const links = uniqueSources.map(url => {
-            return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
-        });
-
-        citationHtml += links.join('<br>');
-
-        html += `<div class="citation">${citationHtml}</div>`;
-    }
-
-    return html;
+    });
 }
 
-// Append chat bubbles
-function appendMessage(role, contentHtml) {
-    const div = document.createElement('div');
-    div.className = `message ${role}`;
-
-    const contentDiv = document.createElement('div');
-    contentDiv.className = 'message-content';
-    contentDiv.innerHTML = contentHtml;
-
-    div.appendChild(contentDiv);
-    messagesArea.appendChild(div);
-    scrollToBottom();
+function formatDate(value) {
+    if (!value) return '';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-// Show animated typing bubbles
-function createTypingIndicator() {
+function nextSuggestions(count = 3) {
+    const picked = [];
+    for (let i = 0; i < count; i++) {
+        picked.push(SUGGESTIONS[(chipOffset + i) % SUGGESTIONS.length]);
+    }
+    chipOffset = (chipOffset + count) % SUGGESTIONS.length;
+    return picked;
+}
+
+function buildChips(title) {
+    const wrap = document.createElement('div');
+    wrap.className = 'msg-try';
+    const p = document.createElement('p');
+    p.className = 'msg-try-title';
+    p.textContent = title;
+    const row = document.createElement('div');
+    row.className = 'chips';
+    nextSuggestions().forEach(({ label, q }) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chip';
+        chip.textContent = label;
+        chip.setAttribute('aria-label', q);
+        chip.addEventListener('click', () => ask(q));
+        row.appendChild(chip);
+    });
+    wrap.append(p, row);
+    return wrap;
+}
+
+// ---------- Messages ----------
+
+function addUserMessage(text) {
     const div = document.createElement('div');
-    div.className = 'message assistant typing-container';
+    div.className = 'msg-user';
+    div.textContent = text;
+    messages.appendChild(div);
+}
 
-    const contentDiv = document.createElement('div');
-    contentDiv.className = 'message-content';
+function addBotMessage(data) {
+    const div = document.createElement('div');
+    div.className = 'msg-bot';
 
-    for (let i = 0; i < 3; i++) {
-        const dot = document.createElement('div');
-        dot.className = 'dot';
-        contentDiv.appendChild(dot);
+    const text = document.createElement('p');
+    text.className = 'msg-text';
+    appendLinkified(text, data.answer || '');
+    div.appendChild(text);
+
+    const isAnswer = data.kind === 'answer' && data.sources && data.sources.length > 0;
+
+    if (isAnswer) {
+        const src = document.createElement('p');
+        src.className = 'msg-source';
+        src.append('Source: ');
+        const a = document.createElement('a');
+        a.href = data.sources[0];
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = 'Groww';
+        src.appendChild(a);
+        const date = formatDate(data.last_updated);
+        if (date) src.append(`, updated ${date}`);
+        div.appendChild(src);
+    } else {
+        const title = data.kind === 'help' ? 'Try one of these' : 'You can ask things like';
+        div.appendChild(buildChips(title));
     }
 
-    div.appendChild(contentDiv);
+    messages.appendChild(div);
+}
+
+function addTyping() {
+    const div = document.createElement('div');
+    div.className = 'msg-bot';
+    div.setAttribute('aria-label', 'Finding the answer');
+    div.innerHTML = '<span class="typing"><span></span><span></span><span></span></span>';
+    messages.appendChild(div);
     return div;
 }
 
-// Function triggered by the suggested prompt buttons
-window.submitPrompt = function (promptText) {
-    input.value = promptText;
-    sendBtn.classList.remove('hidden');
+// ---------- Ask ----------
 
-    // Programmatically trigger a submit event
-    const event = new Event('submit', { cancelable: true });
-    form.dispatchEvent(event);
-};
+async function ask(question) {
+    const query = (question || '').trim();
+    if (!query || busy) return;
 
-
-// Handle Chat Submission
-form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-
-    const query = input.value.trim();
-    if (!query) return;
-
-    // Hide welcome screen on first interaction
-    if (isFirstMessage) {
-        welcomeScreen.style.display = 'none';
-        isFirstMessage = false;
-    }
-
-    // Process UI State
-    appendMessage('user', query);
+    busy = true;
+    welcome.hidden = true;
+    newChatBtn.hidden = false;
     input.value = '';
-    sendBtn.classList.add('hidden');
+    setSendState();
 
-    const typingIndicator = createTypingIndicator();
-    messagesArea.appendChild(typingIndicator);
-    scrollToBottom();
+    addUserMessage(query);
+    const typing = addTyping();
+    scrollToEnd();
 
+    let data;
     try {
-        // FastAPI Request
-        const response = await fetch('/api/chat', {
+        const res = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ query: query })
+            body: JSON.stringify({ query }),
         });
-
-        const data = await response.json();
-        typingIndicator.remove();
-
-        if (!response.ok) {
-            appendMessage('assistant', `Error: ${data.detail || 'Failed to connect to server.'}`);
-            return;
-        }
-
-        appendMessage('assistant', formatResponse(data));
-
-    } catch (error) {
-        typingIndicator.remove();
-        appendMessage('assistant', `Network Error: Could not reach the server. Make sure FastAPI is running.`);
-        console.error(error);
+        const body = await res.json().catch(() => ({}));
+        data = res.ok
+            ? body
+            : { answer: body.detail || 'Something went wrong. Please try again.', sources: [], kind: 'busy' };
+    } catch (err) {
+        data = { answer: "Couldn't reach the assistant. Check your connection and try again.", sources: [], kind: 'busy' };
     }
+
+    typing.remove();
+    addBotMessage(data);
+    busy = false;
+    setSendState();
+    scrollToEnd();
+}
+
+form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    ask(input.value);
 });
 
-// Dropdown Menu Logic
-const headerTitle = document.getElementById('header-title');
-const dropdownMenu = document.getElementById('dropdown-menu');
-const dropdownIcon = document.getElementById('dropdown-icon');
+input.addEventListener('input', setSendState);
 
-headerTitle.addEventListener('click', (e) => {
-    e.stopPropagation(); // Prevent immediate closing
-    dropdownMenu.classList.toggle('hidden');
-    if (dropdownMenu.classList.contains('hidden')) {
-        dropdownIcon.style.transform = 'rotate(0deg)';
-    } else {
-        dropdownIcon.style.transform = 'rotate(180deg)';
-    }
-});
-
-// Close dropdown when clicking outside
-window.addEventListener('click', (e) => {
-    if (!dropdownMenu.classList.contains('hidden') && !dropdownMenu.contains(e.target) && !headerTitle.contains(e.target)) {
-        dropdownMenu.classList.add('hidden');
-        dropdownIcon.style.transform = 'rotate(0deg)';
-    }
+newChatBtn.addEventListener('click', () => {
+    if (busy) return;
+    messages.replaceChildren();
+    welcome.hidden = false;
+    newChatBtn.hidden = true;
+    input.value = '';
+    setSendState();
+    chat.scrollTop = 0;
 });

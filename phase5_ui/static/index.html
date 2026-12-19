@@ -3,164 +3,71 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mutual fund Assistant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121318" media="(prefers-color-scheme: dark)">
+    <meta name="description" content="Quick facts on PPFAS mutual funds: expense ratio, exit load, minimum SIP, lock-in, risk level and benchmark, with the Groww source on every answer.">
+    <title>Mutual Fund Assistant</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2300D09C'/%3E%3Crect x='8' y='17' width='4' height='7' rx='2' fill='white'/%3E%3Crect x='14' y='12' width='4' height='12' rx='2' fill='white'/%3E%3Crect x='20' y='8' width='4' height='16' rx='2' fill='white'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Roboto:wght@400;500&display=swap"
-        rel="stylesheet">
 </head>
 
 <body>
-    <div class="app-container">
-        <!-- Header -->
-        <header class="app-header">
-            <button class="icon-btn" id="fullscreen-btn" title="Toggle Fullscreen">
-                <svg viewBox="0 0 24 24" width="20" height="20" stroke="#70757a" stroke-width="2" fill="none"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+                    <rect width="32" height="32" rx="9" fill="#00D09C" />
+                    <rect x="8" y="17" width="4" height="7" rx="2" fill="#fff" />
+                    <rect x="14" y="12" width="4" height="12" rx="2" fill="#fff" />
+                    <rect x="20" y="8" width="4" height="16" rx="2" fill="#fff" />
                 </svg>
-            </button>
-            <div class="header-title" id="header-title" style="cursor: pointer; user-select: none;">
-                Mutual fund Assistant
-                <svg id="dropdown-icon" viewBox="0 0 24 24" width="16" height="16" fill="#1a73e8"
-                    style="transition: transform 0.2s;">
-                    <path d="M7 10l5 5 5-5z" />
-                </svg>
+                <div class="brand-text">
+                    <span class="brand-name">Mutual Fund Assistant</span>
+                    <span class="brand-sub">Facts on PPFAS schemes</span>
+                </div>
             </div>
-            <button class="icon-btn" style="visibility: hidden;">
-                <!-- Balances flex layout -->
-                <svg viewBox="0 0 24 24" width="20" height="20"></svg>
+            <button type="button" class="new-chat" id="new-chat" aria-label="New chat" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                </svg>
+                <span class="new-chat-label">New chat</span>
             </button>
-        </header>
-
-        <!-- Dropdown Menu -->
-        <div id="dropdown-menu" class="dropdown-menu hidden">
-            <div class="dropdown-header">Covered Funds</div>
-            <a class="dropdown-item external-link"
-                href="https://groww.in/mutual-funds/parag-parikh-long-term-value-fund-direct-growth" target="_blank"
-                rel="noopener noreferrer">
-                Parag Parikh Flexi Cap Fund
-                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
-                </svg>
-            </a>
-            <a class="dropdown-item external-link"
-                href="https://groww.in/mutual-funds/parag-parikh-elss-tax-saver-fund-direct-growth" target="_blank"
-                rel="noopener noreferrer">
-                Parag Parikh ELSS Tax Saver Fund
-                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
-                </svg>
-            </a>
-            <a class="dropdown-item external-link"
-                href="https://groww.in/mutual-funds/parag-parikh-liquid-fund-direct-growth" target="_blank"
-                rel="noopener noreferrer">
-                Parag Parikh Liquid Fund
-                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
-                </svg>
-            </a>
-            <a class="dropdown-item external-link"
-                href="https://groww.in/mutual-funds/parag-parikh-conservative-hybrid-fund-direct-growth" target="_blank"
-                rel="noopener noreferrer">
-                Parag Parikh Conservative Hybrid Fund
-                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
-                </svg>
-            </a>
-            <a class="dropdown-item external-link"
-                href="https://groww.in/mutual-funds/parag-parikh-arbitrage-fund-direct-growth" target="_blank"
-                rel="noopener noreferrer">
-                Parag Parikh Arbitrage Fund
-                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
-                </svg>
-            </a>
-            <a class="dropdown-item external-link"
-                href="https://groww.in/mutual-funds/parag-parikh-dynamic-asset-allocation-fund-direct-growth"
-                target="_blank" rel="noopener noreferrer">
-                Parag Parikh Dynamic Asset Allocation Fund
-                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
-                </svg>
-            </a>
-            <div class="dropdown-divider"></div>
-            <a class="dropdown-item external-link" href="https://groww.in/mutual-funds/amc/ppfas-mutual-funds"
-                target="_blank" rel="noopener noreferrer">
-                Official PPFAS Groww Page
-                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
-                </svg>
-            </a>
         </div>
+    </header>
 
-        <!-- Main Content -->
-        <main class="chat-area" id="chat-messages">
+    <main class="chat" id="chat">
+        <div class="chat-inner">
+            <section class="welcome" id="welcome" aria-labelledby="welcome-title">
+                <h1 id="welcome-title">Ask about PPFAS mutual funds</h1>
+                <p class="welcome-lead">Get quick facts like expense ratio, exit load, minimum SIP, lock-in, risk level and benchmark. Every answer shows its Groww source.</p>
+                <p class="welcome-funds">Covers 7 direct growth plans: Flexi Cap, ELSS Tax Saver, Large Cap, Conservative Hybrid, Dynamic Asset Allocation, Arbitrage and Liquid.</p>
 
-            <div class="welcome-screen" id="welcome-screen">
-                <div class="sparkle-icon">
-                    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#669df6" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"></path>
-                    </svg>
-                </div>
-                <h2>Hi, I'm your Parag Parikh Mutual Fund Assistant! Ask me anything about our schemes.</h2>
-                <p class="beta-text">Information is sourced directly from <a
-                        href="https://groww.in/mutual-funds/amc/ppfas-mutual-funds" target="_blank"
-                        style="color: var(--blue); text-decoration: none;">Groww.in</a>.</p>
-                <p class="beta-text">Facts only, no investment advice. Please don't share personal details like PAN, phone or account numbers.</p>
-                <p class="action-text">What would you like to know?</p>
+                <p class="suggest-title">Try asking</p>
+                <ul class="suggest-list" id="suggest-list"></ul>
+            </section>
 
-                <div class="suggestions-container">
-                    <button class="suggestion-btn"
-                        onclick="submitPrompt('What is the exit load for the Liquid Fund?')">What is the exit load for
-                        the Liquid Fund?</button>
-                    <button class="suggestion-btn"
-                        onclick="submitPrompt('Tell me the minimum SIP amount for the Flexi Cap Fund.')">Tell me the
-                        minimum SIP amount for the Flexi Cap Fund.</button>
-                    <button class="suggestion-btn"
-                        onclick="submitPrompt('What is the expense ratio of the Tax Saver Fund?')">What is the expense
-                        ratio of the Tax Saver Fund?</button>
-                    <button class="suggestion-btn"
-                        onclick="submitPrompt('Which benchmark index does the Conservative Hybrid Fund use?')">Which
-                        benchmark index does the Conservative Hybrid Fund use?</button>
-                </div>
-            </div>
+            <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+        </div>
+    </main>
 
-        </main>
-
-        <!-- Footer Input -->
-        <footer class="app-footer">
-            <div class="powered-by">POWERED BY GENERATIVE AI</div>
-            <div class="input-wrapper">
-                <button class="icon-btn hamburger-btn" id="restart-btn" title="Restart Conversation">
-                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="#5f6368" stroke-width="2" fill="none"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="3" y1="12" x2="21" y2="12"></line>
-                        <line x1="3" y1="6" x2="21" y2="6"></line>
-                        <line x1="3" y1="18" x2="21" y2="18"></line>
+    <footer class="composer">
+        <div class="composer-inner">
+            <form class="ask" id="ask-form" autocomplete="off">
+                <label class="visually-hidden" for="ask-input">Ask a question</label>
+                <input id="ask-input" type="text" maxlength="500" placeholder="Ask about a PPFAS fund" enterkeyhint="send">
+                <button type="submit" id="ask-send" aria-label="Send" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
                     </svg>
                 </button>
-                <form id="chat-form" class="chat-form">
-                    <input type="text" id="user-input" placeholder="Enter a message" autocomplete="off" required>
-                    <button type="submit" id="send-btn" class="hidden">
-                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1a73e8" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path>
-                        </svg>
-                    </button>
-                </form>
-            </div>
-        </footer>
-    </div>
+            </form>
+            <p class="fineprint">Facts only, not investment advice. Unofficial, not linked to PPFAS Mutual Fund or Groww.</p>
+        </div>
+    </footer>
 
     <script src="app.js"></script>
 </body>
