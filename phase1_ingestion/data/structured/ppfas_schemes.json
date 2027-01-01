@@ -12,7 +12,7 @@
         "riskometer_category": "Very High",
         "benchmark_index": "NIFTY 500 Total Return Index",
         "source_url": "https://groww.in/mutual-funds/parag-parikh-long-term-value-fund-direct-growth",
-        "last_updated": "2026-12-19T16:15:36.691413+05:30"
+        "last_updated": "2027-01-01T16:00:05.269571+05:30"
     },
     {
         "scheme_id": "parag-parikh-elss-tax-saver-fund-direct-growth",
@@ -27,7 +27,7 @@
         "riskometer_category": "Very High",
         "benchmark_index": "NIFTY 500 Total Return Index",
         "source_url": "https://groww.in/mutual-funds/parag-parikh-elss-tax-saver-fund-direct-growth",
-        "last_updated": "2026-12-19T16:15:43.148636+05:30"
+        "last_updated": "2027-01-01T16:00:11.082994+05:30"
     },
     {
         "scheme_id": "parag-parikh-conservative-hybrid-fund-direct-growth",
@@ -42,7 +42,7 @@
         "riskometer_category": "High",
         "benchmark_index": "CRISIL Hybrid 85+15 Conservative Index",
         "source_url": "https://groww.in/mutual-funds/parag-parikh-conservative-hybrid-fund-direct-growth",
-        "last_updated": "2026-12-19T16:15:48.504629+05:30"
+        "last_updated": "2027-01-01T16:00:17.323267+05:30"
     },
     {
         "scheme_id": "parag-parikh-liquid-fund-direct-growth",
@@ -57,7 +57,7 @@
         "riskometer_category": "Moderate",
         "benchmark_index": "CRISIL Liquid Debt A-I Index",
         "source_url": "https://groww.in/mutual-funds/parag-parikh-liquid-fund-direct-growth",
-        "last_updated": "2026-12-19T16:15:53.952463+05:30"
+        "last_updated": "2027-01-01T16:00:23.516941+05:30"
     },
     {
         "scheme_id": "parag-parikh-arbitrage-fund-direct-growth",
@@ -72,7 +72,7 @@
         "riskometer_category": "Low",
         "benchmark_index": "NIFTY 50 Arbitrage Total Return Index",
         "source_url": "https://groww.in/mutual-funds/parag-parikh-arbitrage-fund-direct-growth",
-        "last_updated": "2026-12-19T16:15:59.427154+05:30"
+        "last_updated": "2027-01-01T16:00:30.139660+05:30"
     },
     {
         "scheme_id": "parag-parikh-dynamic-asset-allocation-fund-direct-growth",
@@ -87,7 +87,7 @@
         "riskometer_category": "High",
         "benchmark_index": "CRISIL Hybrid 50+50 Moderate Index",
         "source_url": "https://groww.in/mutual-funds/parag-parikh-dynamic-asset-allocation-fund-direct-growth",
-        "last_updated": "2026-12-19T16:16:05.110909+05:30"
+        "last_updated": "2027-01-01T16:00:36.220954+05:30"
     },
     {
         "scheme_id": "parag-parikh-large-cap-fund-direct-growth",
@@ -102,6 +102,6 @@
         "riskometer_category": "Very High",
         "benchmark_index": "NIFTY 100 Total Return Index",
         "source_url": "https://groww.in/mutual-funds/parag-parikh-large-cap-fund-direct-growth",
-        "last_updated": "2026-12-19T16:16:11.139693+05:30"
+        "last_updated": "2027-01-01T16:00:43.009482+05:30"
     }
 ]
